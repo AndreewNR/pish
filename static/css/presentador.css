@@ -1,0 +1,156 @@
+/* Navbar */
+.navbar {
+    background-color: #060016;
+    padding: 15px;
+    color: #FFFFFF;
+    font-size: 24px;
+    font-weight: bold;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Texto centrado en el navbar */
+.navbar-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 40px;
+    font-weight: bold;
+}
+
+/* Imagen del navbar */
+.navbar img {
+    height: 40px;
+    margin-right: 15px;
+}
+
+/* Fondo y cuerpo principal */
+body {
+    background-color: #3A2A67;
+    color: #FFFFFF;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 80px auto 0;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Imágenes del presentador */
+.imagen-presentador {
+    width: 150px;
+    height: auto;
+    margin: 10px;
+    border: 2px solid #725EA5;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.3s ease;
+}
+
+.imagen-presentador:hover {
+    transform: scale(1.1);
+    border-color: #A67FF7;
+}
+
+.imagen-seleccionada {
+    border: 3px solid #81F78F; /* Verde */
+}
+
+/* Modal para autenticación */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;  /* Centra horizontalmente */
+    align-items: center;  /* Centra verticalmente */
+    z-index: 9999;
+}
+
+/* Contenido del modal */
+.modal-content {
+    background-color: #4E3B82;
+    padding: 20px;
+    border-radius: 10px;
+    width: 350px;
+    text-align: center;
+    color: #FFFFFF;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;  /* Asegura que los elementos estén apilados */
+    align-items: center;  /* Centra los elementos en el modal */
+}
+
+/* Inputs y botones del modal */
+.modal-content input,
+.modal-content button {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.modal-content input {
+    border: 2px solid #725EA5;
+    background-color: #3A2A67;
+    color: #FFFFFF;
+}
+
+.modal-content button {
+    background-color: #A67FF7;
+    border: none;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.modal-content button:hover {
+    background-color: #BDA8F9;
+}
+
+.btn-finalizar {
+    background: linear-gradient(45deg, #330371, #6400e5);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+    margin-right: 30px; /* 🔥 Separa el botón del borde derecho */
+}
+
+.btn-finalizar:hover {
+    transform: scale(1.05);
+    background: linear-gradient(45deg, #6400e5, #330371);
+    box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+.btn-finalizar:active {
+    transform: scale(0.95);
+}
+

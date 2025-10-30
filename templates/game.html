@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishBingo - Juego</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.1/socket.io.js"></script>
+    <link rel="stylesheet" href="/static/css/game.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <img src="/static/img/zero.png" alt="Logo">
+        <span class="navbar-title">Phishing Bingo - Juego</span>
+    </div>
+
+    <!-- Contenedor principal -->
+    <div class="container">
+        <!-- Usuarios conectados -->
+        <div class="usuarios-conectados">
+            <h3>Usuarios Conectados</h3>
+            <ul id="lista-usuarios">
+                <!-- Usuarios con nombre y puntos -->
+            </ul>
+            <div class="usuarios-controles">
+                <button id="verMenosUsuarios" style="display: none;">🔽 Ver Menos</button>
+                <button id="verMasUsuarios" style="display: none;">🔼 Ver Más</button>
+            </div>
+        </div>
+    
+        <!-- Sección central -->
+        <div class="seccion-central">
+            <div class="imagen-actual">
+                <h3>Imagen Actual</h3>
+                <img id="imagen-presentador" src="" alt="Imagen no seleccionada">
+            </div>
+            <div class="bingo-section">
+                <h3>Bingo de {{ user['nombre'] }}</h3>
+                <div id="bingo" class="bingo">
+                    <!-- Tablero de bingo -->
+                </div>
+            </div>
+        </div>
+    
+        <!-- Intentos restantes -->
+        <div class="intentos-restantes">
+            <h3>Intentos Restantes</h3>
+            <p id="intentos-restantes">3</p>
+        </div>
+    </div>
+    
+
+    <script>
+        const socket = io();
+        const usuariosPorPagina = 15;
+        let usuariosMostrados = usuariosPorPagina;
+        let totalUsuarios = 0;
+        let usuarios = [];
+
+        socket.on("mostrar_imagen_y_tablero", function (data) {
+            // Actualizar la imagen en la pantalla del jugador
+            const imagenElement = document.getElementById("imagen-presentador");
+            imagenElement.src = data.imagen.url;
+
+            // Actualizar el tablero
+            const tableroElement = document.getElementById("bingo");
+            tableroElement.innerHTML = ""; // Limpiar tablero actual
+
+            data.tablero.forEach(opcion => {
+                const casilla = document.createElement("div");
+                casilla.className = "bingo-casilla";
+                casilla.innerHTML = `
+                    <img src="${opcion.url}" alt="${opcion.descripcion}" data-id="${opcion.id}">
+                `;
+                casilla.addEventListener("click", () => seleccionarOpcion(casilla, opcion.id));
+                tableroElement.appendChild(casilla);
+            });
+
+            // Reiniciar el contador de intentos restantes
+            const intentosElement = document.getElementById("intentos-restantes");
+            intentosElement.textContent = data.intentos_restantes;
+        });
+
+        function seleccionarOpcion(casilla, opcionId) {
+            if (!casilla.classList.contains("seleccionada")) {
+                casilla.classList.add("seleccionada");
+                socket.emit("validar_opcion", { opcion_id: opcionId });
+            }
+        }
+
+        socket.on("resultado_opcion", (data) => {
+            const casilla = document.querySelector(`img[data-id='${data.opcion_id}']`).parentElement;
+
+            if (data.correcto) {
+                casilla.classList.add("correcto");
+                casilla.style.pointerEvents = "none";
+            } else {
+                casilla.classList.add("incorrecto");
+            }
+
+            // Actualizar los intentos restantes
+            const intentosRestantes = document.getElementById("intentos-restantes");
+            intentosRestantes.textContent = data.intentos_restantes; // Asegurar siempre la actualización
+
+            if (data.intentos_restantes === 0) {
+                alert("No te quedan intentos restantes.");
+                document.querySelectorAll(".bingo-casilla").forEach((casilla) => {
+                    casilla.style.pointerEvents = "none";
+                });
+            }
+
+            alert(data.mensaje);
+        });
+
+        socket.on("intentos_agotados", (data) => {
+            alert(`Intentos agotados. Opciones Correctas: ${data.correctas.join(", ")}`);
+
+            // Actualizar el contador visual a 0
+            const intentosRestantes = document.getElementById("intentos-restantes");
+            intentosRestantes.textContent = "0";
+
+            document.querySelectorAll(".bingo-casilla").forEach((casilla) => {
+                casilla.style.pointerEvents = "none";
+            });
+        });
+
+        socket.on("victoria", (data) => {
+            alert(data.mensaje);
+            document.querySelectorAll(".bingo-casilla").forEach((casilla) => casilla.style.pointerEvents = "none");
+        });
+
+        // ✅ ALMACENA USUARIOS Y ACTUALIZA LA LISTA
+        socket.on("actualizar_usuarios", function (data) {
+            usuarios = data.usuarios;
+            totalUsuarios = usuarios.length;
+            usuariosMostrados = Math.min(usuariosPorPagina, totalUsuarios);
+            actualizarListaUsuarios();
+        });
+
+        // 📌 FUNCIÓN PARA ACTUALIZAR LA LISTA DE USUARIOS
+        function actualizarListaUsuarios() {
+            const listaUsuarios = document.getElementById("lista-usuarios");
+            listaUsuarios.innerHTML = ""; // 🔥 Limpiar la lista actual
+
+            // 🔹 Mostrar solo los usuarios visibles según la paginación
+            const usuariosAMostrar = usuarios.slice(0, usuariosMostrados);
+
+            usuariosAMostrar.forEach(usuario => {
+                const elemento = document.createElement("li");
+                elemento.textContent = `${usuario.nombre}: ${usuario.puntos} puntos`;
+                listaUsuarios.appendChild(elemento);
+            });
+
+            // ✅ Controlar visibilidad de botones
+            document.getElementById("verMenosUsuarios").style.display = usuariosMostrados > usuariosPorPagina ? "block" : "none";
+            document.getElementById("verMasUsuarios").style.display = usuariosMostrados < totalUsuarios ? "block" : "none";
+        }
+
+        // 🎯 EVENTO "VER MÁS"
+        document.getElementById("verMasUsuarios").addEventListener("click", function () {
+            usuariosMostrados = Math.min(usuariosMostrados + usuariosPorPagina, totalUsuarios);
+            actualizarListaUsuarios();
+        });
+
+        // 🎯 EVENTO "VER MENOS"
+        document.getElementById("verMenosUsuarios").addEventListener("click", function () {
+            usuariosMostrados = usuariosPorPagina;
+            actualizarListaUsuarios();
+        });
+
+    </script>
+</body>
+</html>

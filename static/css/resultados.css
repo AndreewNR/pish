@@ -1,0 +1,264 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #3A2A67;
+    color: #ffffff;
+    text-align: center;
+}
+
+.navbar {
+    background-color: #060016;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.navbar img {
+    height: 50px;
+}
+
+.navbar-title {
+    font-size: 40px;
+    font-weight: bold;
+}
+
+.btn-volver {
+    background: linear-gradient(45deg, #330371, #6400e5); /* 🔥 Degradado moderno */
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3); /* 🎨 Sombra sutil */
+}
+
+.btn-volver:hover {
+    transform: scale(1.05);
+    background: linear-gradient(45deg, #6400e5, #330371); /* 🔄 Cambio de color en hover */
+    box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+.btn-volver:active {
+    transform: scale(0.95);
+}
+
+.container {
+    margin-top: 30px;
+}
+
+.podio-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 20px;
+}
+
+.tabla {
+    width: 60%;
+    margin: 0 auto;
+    border-collapse: collapse;
+}
+
+.tabla th, .tabla td {
+    border: 1px solid #ffffff;
+    padding: 10px;
+}
+
+.tabla th {
+    background-color: #0f3460;
+}
+
+/* Contenedor de la paginación centrada debajo de la tabla */
+.pagination-container {
+    display: flex;
+    justify-content: center;  /* Centrado horizontal */
+    align-items: center;
+    margin-top: 15px;
+    width: 100%;
+}
+
+/* Botones de paginación */
+.pagination-container button {
+    background-color: #8B78C6; /* Color similar a la tabla */
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    margin: 3px;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+}
+
+/* Deshabilitar botones cuando no hay más páginas */
+.pagination-container button:disabled {
+    background-color: #645a88;
+    cursor: default;
+}
+
+/* Estilo del número de página activa */
+.pagination-container .active {
+    background-color: #A090D3;
+    font-weight: bold;
+    padding: 8px 12px;
+    border-radius: 5px;
+    margin: 3px;
+}
+
+/* new */ 
+/* 🔹 Contenedor del gráfico de barras */
+.grafico-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    height: 180px; /* 🔥 Ajuste de altura */
+    width: 65%;
+    margin: 20px auto;
+    border-bottom: 2px solid white; /* Línea blanca en la parte inferior */
+}
+
+/* 🔹 Líneas separadoras verticales */
+.grafico-container::before,
+.grafico-container::after {
+    content: "";
+    position: absolute;
+    width: 2px;
+    height: 85%;
+    background-color: white;
+}
+
+.grafico-container::before {
+    left: 33%;
+}
+
+.grafico-container::after {
+    left: 66%;
+}
+
+/* 🔹 Tamaño más compacto del gráfico */
+#grafico-container canvas {
+    max-width: 250px !important;
+    max-height: 130px !important;
+}
+
+
+/* new */
+/* 🔹 Estilos de la tabla de distribución */
+.tabla {
+    width: 80%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* 🔹 Estilo de las celdas y encabezados */
+.tabla th, .tabla td {
+    padding: 12px;
+    border: 1px solid white;
+    font-size: 14px;
+}
+
+/* 🔹 Color diferenciado por categoría SOLO para la tabla de distribución */
+#tablaDistribucion th:first-child { color: #FF4D4D; font-weight: bold; } /* 🔴 Bajo */
+#tablaDistribucion th:nth-child(2) { color: #FFA500; font-weight: bold; } /* 🟠 Medio */
+#tablaDistribucion th:nth-child(3) { color: #37ba22; font-weight: bold; } /* 🟢 Alto */
+
+
+/* 🔹 Separación entre filas */
+.tabla tbody tr:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* 🔹 Botones de ver más/ver menos */
+.tabla-controles {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.tabla-controles button {
+    background-color: rgba(255, 255, 255, 0.2);
+    border: 1px solid white;
+    padding: 8px 15px;
+    margin: 5px;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.2s ease-in-out;
+}
+
+.tabla-controles button:hover {
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+/* asd*/
+.podio-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 15px; /* Espacio entre los elementos */
+    margin: 20px 0;
+    height: 250px;
+}
+
+.podio-item {
+    width: 120px;
+    text-align: center;
+    background-color: #3A2A67;
+    color: white;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease-in-out;
+}
+
+.podio-item:hover {
+    transform: scale(1.05);
+}
+
+.primero {
+    height: 180px; /* 🔥 Más alto para el primer lugar */
+    background-color: #e40000;
+    color: white;
+}
+
+.segundo {
+    height: 140px; /* 🔥 Segundo más alto */
+    background-color: #34cd03;
+    color: white;
+}
+
+.tercero {
+    height: 120px; /* 🔥 Más bajo para el tercer lugar */
+    background-color: #f78300; /* Bronce */
+    color: white;
+}
+
+.posicion {
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.jugador {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.puntos {
+    font-size: 14px;
+}

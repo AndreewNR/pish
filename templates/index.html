@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - PhishBingo</title>
+    <link rel="stylesheet" href="/static/css/inicio.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <img src="/static/img/zero.png" alt="Logo">
+        <span class="navbar-title">Phishing Bingo - Juego</span>
+    </div>
+
+    <!-- Contenedor principal -->
+    <div class="container">
+        <h1>Bienvenido al Juego</h1>
+        
+        <form action="/" method="POST" class="registration-form">
+            <h2>Registro</h2>
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" name="nombre" required>
+
+            <label for="apellido">Apellido:</label>
+            <input type="text" id="apellido" name="apellido" required>
+
+            <label for="correo">Correo:</label>
+            <input type="email" id="correo" name="correo" required>
+
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+
+            <button type="submit">Registrar y Comenzar</button>
+        </form>
+
+        <hr>
+
+        <form action="/login" method="POST" class="login-form">
+            <h2>Iniciar Sesión</h2>
+            <label for="login-correo">Correo:</label>
+            <input type="email" id="login-correo" name="correo" required>
+            
+            {% if login_error %}
+                <p class="error">{{ login_error }}</p>
+            {% endif %}
+
+            <button type="submit">Iniciar Juego</button>
+        </form>
+    </div>
+</body>
+</html>

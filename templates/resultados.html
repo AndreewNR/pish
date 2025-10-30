@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados del Juego - PhishBingo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.1/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/css/resultados.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <img src="/static/img/zero.png" alt="Logo">
+        <span class="navbar-title">Resultados del Juego</span>
+        <button class="btn-volver" onclick="window.location.href='/presentador'">
+            ⬅ Volver al Inicio
+        </button>
+    </div>
+
+    <!-- Contenedor de resultados -->
+    <div class="container">
+        <h1>🏆 Clasificación General</h1>
+    <!-- Podio del Top 3 -->
+    <h2>Podio del Top 3</h2>
+    <div class="podio-container">
+        <div class="podio-item segundo">
+            <div class="posicion">🥈</div>
+            <div class="jugador" id="segundoLugar">-</div>
+            <div class="puntos" id="segundoPuntos">0 pts</div>
+        </div>
+        <div class="podio-item primero">
+            <div class="posicion">🥇</div>
+            <div class="jugador" id="primerLugar">-</div>
+            <div class="puntos" id="primerPuntos">0 pts</div>
+        </div>
+        <div class="podio-item tercero">
+            <div class="posicion">🥉</div>
+            <div class="jugador" id="tercerLugar">-</div>
+            <div class="puntos" id="tercerPuntos">0 pts</div>
+        </div>
+    </div>
+        <!-- Tabla de Clasificación -->
+        <h2>📋 Tabla de Clasificación</h2>
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Puesto</th>
+                    <th>Jugador</th>
+                    <th>Puntaje</th>
+                </tr>
+            </thead>
+            <tbody id="tablaResultados"></tbody>
+        </table>
+        <!-- Contenedor de la paginación centrada -->
+        <div class="pagination-container">
+            <button id="prevPage">◀</button>
+            <span id="pageNumbers"></span>
+            <button id="nextPage">▶</button>
+        </div>
+
+        <p id="infoJugadores"></p>
+
+        <!-- Estadísticas Adicionales -->
+        <h2>📊 Estadísticas Generales</h2>
+        <p id="porcentajeErrores"></p>
+        <!-- Resumen de Desempeño -->
+        <!-- Sección de Resumen de Desempeño -->
+        <h2>🔹 Resumen de Desempeño</h2>
+        <span id="promedioPuntajes" style="color:rgba(0, 0, 0, 0)"></span>
+        <p>🏆 Puntaje más alto: <span id="maxJugador"></span> con <span id="maxPuntaje"></span> puntos 
+        (<span id="maxCorrectas"></span> correctas, <span id="maxIncorrectas"></span> incorrectas)</p>
+        <p>🔻 Puntaje más bajo: <span id="minJugador"></span> con <span id="minPuntaje"></span> puntos 
+        (<span id="minCorrectas"></span> correctas, <span id="minIncorrectas"></span> incorrectas)</p>
+
+        <!-- Tabla de los 5 últimos jugadores -->
+        <h2>📉 Últimos 5 Jugadores</h2>
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Puesto</th>
+                    <th>Jugador</th>
+                    <th>Puntaje</th>
+                </tr>
+            </thead>
+            <tbody id="tablaUltimos5"></tbody>
+        </table>
+
+        <h2>📊 Distribución de Puntajes</h2>
+
+        <!-- Contenedor del gráfico de barras -->
+        <div class="grafico-container">
+            <canvas id="puntajesChart" width="400" height="200"></canvas>
+        </div> <br> 
+        
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>🔴 Rendimiento Bajo (0-200 puntos) <span id="totalBajo"></span></th>
+                    <th>🟠 Rendimiento Medio (200-400 puntos) <span id="totalMedio"></span></th>
+                    <th>🟢 Rendimiento Alto (400+ puntos) <span id="totalAlto"></span></th>
+                </tr>
+            </thead>
+            <tbody id="tablaDistribucion"></tbody>
+        </table>
+        
+
+        <!-- 🔹 Botones para ver más o menos jugadores -->
+        <div class="tabla-controles">
+            <button id="verMenos" style="display: none;">🔽 Ver Menos</button>
+            <button id="verMas">🔼 Ver Más</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let currentPage = 1;
+            const rowsPerPage = 15;
+            let totalPages = 1;
+            let clasificacion = [];
+
+            fetch('/api/resultados')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.autorizado) {
+                        window.location.href = "/";
+                        return;
+                    }
+
+                    clasificacion = data.clasificacion;
+                    totalPages = Math.ceil(clasificacion.length / rowsPerPage);
+
+                    mostrarTabla();
+                    mostrarEstadisticas(data.estadisticas);
+                    mostrarPorcentajeErrores(data.porcentaje_fallos);
+                    generarPaginacion();
+                    mostrarDistribucionPuntajes(data.distribucion_puntajes);
+
+                    if (data.top3.length > 0) {
+                        mostrarTop3(data.top3);
+                    } else {
+                        document.querySelector(".podio-container").innerHTML = "<p>No hay suficientes jugadores para mostrar el podio.</p>";
+                    }
+                });
+
+            function mostrarTop3(top3) {
+                const ctx = document.getElementById("top3Chart").getContext("2d");
+
+                const nombres = [
+                    top3[1]?.nombre_completo || "N/A",
+                    top3[0]?.nombre_completo || "N/A",
+                    top3[2]?.nombre_completo || "N/A"
+                ];
+                const puntajes = [
+                    top3[1]?.puntos || 0,
+                    top3[0]?.puntos || 0,
+                    top3[2]?.puntos || 0
+                ];
+
+                new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: nombres,
+                        datasets: [{
+                            label: "Puntaje",
+                            data: puntajes,
+                            backgroundColor: ["#f17915", "#37ba22", "#f6d115"],
+                            borderWidth: 2,
+                            barThickness: 60
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'x',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (tooltipItem) {
+                                        return `${nombres[tooltipItem.dataIndex]}: ${puntajes[tooltipItem.dataIndex]} puntos`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: { display: false },
+                            x: { ticks: { color: "#FFFFFF" } }
+                        }
+                    }
+                });
+            }
+
+            // 🔹 Mostrar el número de jugadores en la tabla
+            function mostrarTabla() {
+                const tbody = document.getElementById("tablaResultados");
+                tbody.innerHTML = "";
+
+                const start = (currentPage - 1) * rowsPerPage;
+                const end = start + rowsPerPage;
+                const pageData = clasificacion.slice(start, end);
+
+                // ✅ Mostrar cuántos jugadores se están viendo
+                document.getElementById("infoJugadores").textContent = 
+                    `Mostrando ${pageData.length} de ${clasificacion.length} jugadores`;
+
+                pageData.forEach((jugador, index) => {
+                    const puesto = start + index + 1;
+                    const medalla = puesto === 1 ? "🥇" : puesto === 2 ? "🥈" : puesto === 3 ? "🥉" : "";
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${puesto}° ${medalla}</td>
+                        <td>${jugador.nombre_completo}</td>
+                        <td>${jugador.puntos}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            function mostrarPorcentajeErrores(porcentaje) {
+                document.getElementById("porcentajeErrores").textContent =
+                    ``;
+            }
+
+            function mostrarDistribucionPuntajes(distribucion) {
+                const { bajo, medio, alto } = distribucion;
+
+                // Filtrar jugadores reales (evitamos contar los "-")
+                const jugadoresBajo = bajo.filter(j => j.nombre_completo  !== "-");
+                const jugadoresMedio = medio.filter(j => j.nombre_completo  !== "-");
+                const jugadoresAlto = alto.filter(j => j.nombre_completo  !== "-");
+
+                const totalBajo = jugadoresBajo.length;
+                const totalMedio = jugadoresMedio.length;
+                const totalAlto = jugadoresAlto.length;
+
+                // ✅ Actualizar los totales en la cabecera
+                document.getElementById("totalBajo").textContent = `(${totalBajo})`;
+                document.getElementById("totalMedio").textContent = `(${totalMedio})`;
+                document.getElementById("totalAlto").textContent = `(${totalAlto})`;
+
+                // ✅ Poblar la tabla de distribución
+                const tbody = document.getElementById("tablaDistribucion");
+                tbody.innerHTML = ""; // 🔥 Limpiar contenido anterior
+
+                let maxJugadores = Math.max(totalBajo, totalMedio, totalAlto);
+
+                for (let i = 0; i < maxJugadores; i++) {
+                    const tr = document.createElement("tr");
+
+                    tr.innerHTML = `
+                        <td>${jugadoresBajo[i] ? jugadoresBajo[i].nombre_completo  : "-"}</td>
+                        <td>${jugadoresMedio[i] ? jugadoresMedio[i].nombre_completo  : "-"}</td>
+                        <td>${jugadoresAlto[i] ? jugadoresAlto[i].nombre_completo  : "-"}</td>
+                    `;
+
+                    tbody.appendChild(tr);
+                }
+
+                // ✅ Generar el gráfico de barras
+                if (totalBajo === 0 && totalMedio === 0 && totalAlto === 0) {
+                    document.getElementById("puntajesChart").style.display = "none";
+                    return;
+                } else {
+                    document.getElementById("puntajesChart").style.display = "block";
+                }
+
+                // Eliminar cualquier gráfico previo si existe
+                if (window.myChart) {
+                    window.myChart.destroy();
+                }
+
+                // Renderizar el gráfico
+                const ctx = document.getElementById("puntajesChart").getContext("2d");
+                window.myChart = new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: ["Bajo", "Medio", "Alto"],
+                        datasets: [{
+                            label: "Cantidad de jugadores",
+                            data: [totalBajo, totalMedio, totalAlto],
+                            backgroundColor: ["#FF4D4D", "#FFA500", "#37ba22"],
+                            borderWidth: 0, 
+                            barThickness: 50, 
+                            maxBarThickness: 50, 
+                            categoryPercentage: 0.6, 
+                            barPercentage: 1.0 
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { enabled: true }
+                        },
+                        scales: {
+                            y: { display: false },
+                            x: {
+                                ticks: { color: "#FFFFFF", font: { weight: "bold" } },
+                                grid: { display: false, drawBorder: false }
+                            }
+                        },
+                        layout: {
+                            padding: { left: 10, right: 10, top: 0, bottom: 0 }
+                        }
+                    }
+                });
+            }
+
+            function mostrarEstadisticas(datos) {
+                if (!datos) return;
+
+                document.getElementById("promedioPuntajes").textContent = datos.promedio || "-";
+
+                let max = datos.maxJugador || { nombre_completo: "-", puntos: 0, correctas: 0, incorrectas: 0 };
+                document.getElementById("maxJugador").textContent = max.nombre_completo;
+                document.getElementById("maxPuntaje").textContent = max.puntos;
+                document.getElementById("maxCorrectas").textContent = max.correctas;
+                document.getElementById("maxIncorrectas").textContent = max.incorrectas;
+
+                let min = datos.minJugador || { nombre_completo: "-", puntos: 0, correctas: 0, incorrectas: 0 };
+                document.getElementById("minJugador").textContent = min.nombre_completo;
+                document.getElementById("minPuntaje").textContent = min.puntos;
+                document.getElementById("minCorrectas").textContent = min.correctas;
+                document.getElementById("minIncorrectas").textContent = min.incorrectas;
+
+                mostrarUltimos5(datos.ultimos_5 || []);
+            }
+
+            function mostrarUltimos5(ultimos5) {
+                const tbody = document.getElementById("tablaUltimos5");
+                tbody.innerHTML = "";
+
+                if (!ultimos5 || ultimos5.length === 0) {
+                    tbody.innerHTML = "<tr><td colspan='3'>No hay jugadores en esta categoría</td></tr>";
+                    return;
+                }
+
+                ultimos5.forEach((jugador, index) => {
+                    const puesto = index + 1;
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${puesto}°</td>
+                        <td>${jugador.nombre_completo}</td>
+                        <td>${jugador.puntos}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            function mostrarTop3(top3) {
+                document.getElementById("primerLugar").textContent = top3[0]?.nombre_completo || "-";
+                document.getElementById("primerPuntos").textContent = (top3[0]?.puntos || 0) + " pts";
+
+                document.getElementById("segundoLugar").textContent = top3[1]?.nombre_completo || "-";
+                document.getElementById("segundoPuntos").textContent = (top3[1]?.puntos || 0) + " pts";
+
+                document.getElementById("tercerLugar").textContent = top3[2]?.nombre_completo || "-";
+                document.getElementById("tercerPuntos").textContent = (top3[2]?.puntos || 0) + " pts";
+            }
+
+            function generarPaginacion() {
+                const pageNumbersContainer = document.getElementById("pageNumbers");
+                pageNumbersContainer.innerHTML = "";
+
+                const prevBtn = document.getElementById("prevPage");
+                const nextBtn = document.getElementById("nextPage");
+
+                prevBtn.disabled = currentPage === 1;
+                nextBtn.disabled = currentPage === totalPages;
+
+                for (let i = 1; i <= totalPages; i++) {
+                    const pageBtn = document.createElement("span");
+                    pageBtn.textContent = i;
+                    pageBtn.classList.add("page-number");
+                    if (i === currentPage) {
+                        pageBtn.classList.add("active");
+                    }
+                    pageBtn.addEventListener("click", function () {
+                        currentPage = i;
+                        mostrarTabla();
+                        generarPaginacion();
+                    });
+                    pageNumbersContainer.appendChild(pageBtn);
+                }
+            }
+
+            document.getElementById("prevPage").addEventListener("click", function () {
+                if (currentPage > 1) {
+                    currentPage--;
+                    mostrarTabla();
+                    generarPaginacion();
+                }
+            });
+
+            document.getElementById("nextPage").addEventListener("click", function () {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    mostrarTabla();
+                    generarPaginacion();
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>

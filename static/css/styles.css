@@ -1,0 +1,91 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #3A2A67;
+    color: white;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    margin: 50px auto;
+    text-align: center;
+}
+
+h1 {
+    color: #2b2e5d;
+}
+
+.registration-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+input, button {
+    padding: 10px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    background-color: #2b2e5d;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #030116;
+}
+
+.error {
+    color: red;
+    font-size: 0.9rem;
+}
+
+h2 {
+    margin-top: 20px;
+    color: #2b2e5d;
+}
+
+.registration-form, .login-form {
+    margin: 20px 0;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #fff;
+}
+
+button {
+    width: 100%;
+    font-weight: bold;
+}
+.bingo-casilla {
+    border: 1px solid #ccc;
+    text-align: center;
+    padding: 10px;
+    transition: background-color 0.3s;
+}
+
+.bingo-casilla img {
+    width: 100px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.bingo-casilla.seleccionada {
+    background-color: orange; /* Fondo naranja para selección */
+}
+
+.bingo-casilla.correcto {
+    background-color: green; /* Fondo verde para respuestas correctas */
+    color: white;
+}
+
+.bingo-casilla.incorrecto {
+    background-color: red; /* Fondo rojo para respuestas incorrectas */
+    color: white;
+}

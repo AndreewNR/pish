@@ -1,0 +1,114 @@
+/* General */
+body {
+    background-color: #3A2A67;
+    color: #FFFFFF;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* Navbar */
+.navbar {
+    background-color: #060016;
+    padding: 15px;
+    color: #FFFFFF;
+    font-size: 24px;
+    font-weight: bold;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center; /* Alinea verticalmente */
+    justify-content: space-between; /* Distribuye el contenido */
+}
+
+.navbar img {
+    height: 40px;
+    margin-right: 15px;
+}
+
+.navbar-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 40px;
+    font-weight: bold;
+}
+
+/* Contenedor principal */
+.container {
+    max-width: 600px; /* Define un ancho máximo para evitar que el contenido se extienda demasiado */
+    margin: 100px auto 0; /* Centrado horizontal y espacio debajo del navbar */
+    padding: 20px;
+    background-color: #4E3B82;
+    border-radius: 10px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
+    overflow: hidden; /* Esto asegura que no haya contenido desbordado */
+}
+
+/* Formularios */
+form {
+    margin-bottom: 30px;
+}
+
+h1, h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin: 10px 0 5px;
+    font-weight: bold;
+    color: #FFFFFF;
+}
+
+/* Inputs y botones comparten el mismo tamaño */
+input,
+button {
+    width: 100%; /* Ocupa todo el ancho del contenedor */
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    font-size: 16px;
+    box-sizing: border-box; /* Asegura que el ancho incluya el padding y border */
+}
+
+/* Estilos específicos para inputs */
+input {
+    border: 2px solid #725EA5;
+    background-color: #3A2A67;
+    color: #FFFFFF;
+}
+
+/* Estilos específicos para botones */
+button {
+    background-color: #A67FF7;
+    border: none;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #BDA8F9;
+}
+
+/* Errores */
+.error {
+    color: #F78F8F;
+    background-color: #F14545;
+    padding: 5px 10px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+/* Asegurar que los inputs no se desborden del contenedor */
+.registration-form,
+.login-form {
+    display: flex;
+    flex-direction: column; /* Coloca los elementos en una columna */
+}

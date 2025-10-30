@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishBingo - Presentador</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.1/socket.io.js"></script>
+    <link rel="stylesheet" href="/static/css/presentador.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <img src="/static/img/zero.png" alt="Logo">
+        <span class="navbar-title">PhishBingo - Presentador</span>
+        <!-- Botón para finalizar el juego y ver resultados -->
+        <button class="btn-finalizar" onclick="finalizarJuego()">
+            🏁 Finalizar y Ver Resultados
+        </button>
+    </div>
+
+    <!-- Modal para autenticación -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <h2>Autenticación Requerida</h2>
+            <input type="text" id="username" placeholder="Usuario" required>
+            <input type="password" id="password" placeholder="Contraseña" required>
+            <button onclick="authenticate()">Ingresar</button>
+        </div>
+    </div>
+
+    <!-- Contenedor principal (Oculto hasta autenticación) -->
+    <div class="container" id="mainContent" style="display: none;">
+        <h1 class="titulo">Selecciona una Imagen para el Juego</h1>
+        <div id="imagenes-container">
+            <!-- Las imágenes del presentador se renderizarán aquí -->
+        </div>
+
+    </div>
+
+    <script>
+        const socket = io();
+
+        // Verificar si el usuario ya está autenticado como presentador
+        fetch("/verificar_presentador")
+            .then(response => response.json())
+            .then(data => {
+                if (data.autenticado) {
+                    document.getElementById("authModal").style.display = "none";
+                    document.getElementById("mainContent").style.display = "block";
+                } else {
+                    document.getElementById("authModal").style.display = "block";
+                }
+            });
+
+        function authenticate() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            fetch("/autenticar_presentador", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById("authModal").style.display = "none";
+                    document.getElementById("mainContent").style.display = "block";
+                } else {
+                    alert("Usuario o contraseña incorrectos.");
+                }
+            })
+            .catch(err => console.error("Error en autenticación:", err));
+        }
+
+        const imagenesContainer = document.getElementById("imagenes-container");
+        const imagenes = [
+            { id: 1, url: "/static/img/presentador1.png", descripcion: "Presentador 1" },
+            { id: 2, url: "/static/img/presentador2.png", descripcion: "Presentador 2" },
+            { id: 3, url: "/static/img/presentador3.png", descripcion: "Presentador 3" },
+            { id: 4, url: "/static/img/presentador4.png", descripcion: "Presentador 4" },
+            { id: 5, url: "/static/img/presentador5.png", descripcion: "Presentador 5" },
+            { id: 6, url: "/static/img/presentador6.png", descripcion: "Presentador 6" },
+            { id: 7, url: "/static/img/presentador7.png", descripcion: "Presentador 7" },
+            { id: 8, url: "/static/img/presentador8.png", descripcion: "Presentador 8" },
+            { id: 9, url: "/static/img/presentador9.png", descripcion: "Presentador 9" },
+        ];
+
+        imagenes.forEach((imagen) => {
+            const imgElement = document.createElement("img");
+            imgElement.src = imagen.url;
+            imgElement.alt = imagen.descripcion;
+            imgElement.classList.add("imagen-presentador");
+            imgElement.dataset.id = imagen.id;
+
+            imgElement.addEventListener("click", () => {
+                seleccionarImagen(imagen.id);
+                resaltarImagen(imgElement);
+            });
+
+            imagenesContainer.appendChild(imgElement);
+        });
+
+        function seleccionarImagen(imagenId) {
+            socket.emit("imagen_seleccionada", { imagen_id: imagenId });
+        }
+
+        function resaltarImagen(imgElement) {
+            document.querySelectorAll(".imagen-presentador").forEach(img => img.classList.remove("imagen-seleccionada"));
+            imgElement.classList.add("imagen-seleccionada");
+        }
+
+        function finalizarJuego() {
+            fetch("/permitir_resultados", { method: "POST" })
+                .then(() => window.location.href = "/resultados")
+                .catch(err => console.error("Error al finalizar el juego:", err));
+        }
+    </script>
+</body>
+</html>

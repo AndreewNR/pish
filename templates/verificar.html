@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación - PhishBingo</title>
+    <link rel="stylesheet" href="/static/css/verificar.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <img src="/static/img/zero.png" alt="Logo">
+        <span class="navbar-title">Phishing Bingo - Verificación</span>
+    </div>
+
+    <!-- Contenedor principal -->
+    <div class="container">
+        <h1>Verificación de Correo</h1>
+        <p>Hemos enviado un código de verificación a tu correo. Por favor, introdúcelo a continuación.</p>
+        <form action="/verificar" method="POST">
+            <label for="codigo">Código de Verificación:</label>
+            <input type="text" id="codigo" name="codigo" required>
+
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+
+            <button type="submit">Verificar</button>
+        </form>
+    </div>
+</body>
+</html>
